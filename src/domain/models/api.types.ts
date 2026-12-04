@@ -34,6 +34,8 @@ export interface SimulationResult {
     conclusionNumerica: string
     conclusionProblema: string
     methods: MethodRun[]
+    fuenteDatos?: string
+    estado?: string
 }
 export interface SimulationSummary {
     id: number

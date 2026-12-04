@@ -15,96 +15,150 @@ Plataforma web integrada para el análisis, simulación y cuantificación de rie
 ## Flujo de Trabajo y Estado del Repositorio (Git)
 
 - **Rama activa de desarrollo (`develop`):** Todo el código fuente, arquitectura y avance continuo del proyecto se encuentra alojado y en desarrollo activo dentro de la rama `develop`. La rama `main` se reserva exclusivamente para versiones estables consolidadas al cierre de cada hito semanal.
-- **Estado actual (Avance Semana 2):**
-  - Estructura del proyecto en **Vue 3 + Vite + TypeScript** organizada bajo **Arquitectura Limpia (Clean Architecture)** (`domain`, `application`, `infrastructure`, `presentation`, `router`).
-  - **Infraestructura con Docker:** Base de datos **PostgreSQL 17**, API REST automática con **PostgREST**, y panel de administración **Adminer**, todo orquestado con `docker-compose`.
-  - **Vista Principal (`HomeView`):** Panel de inicio con las cuatro tarjetas de los módulos obligatorios del sistema.
-  - **Módulo 2 — Deterioro Mecánico y Mantenimiento (`Module2View`):** Escenarios `NORMAL`, `ESTRÉS` y `MAL CONDICIONADO`, Jacobi, Gauss-Seidel, LU y gradiente conjugado, raíz cuadrática de deterioro y métricas de error. Ahora con persistencia real en PostgreSQL y gráficos interactivos.
-  - **Módulo 1 — Detención:** bisección, trapecio, Simpson, Romberg, RK2/RK4, dos gráficas y CRUD PostgreSQL independiente.
-  - **Módulo 3 — Oscilaciones por viento:** sistema RK2/RK4, integración, referencia libre subamortiguada, dos gráficas y CRUD PostgreSQL independiente.
-  - **Módulo 4 — Sensores:** comparación de Lagrange, Newton por diferencias divididas y spline cúbico natural, dos gráficas y CRUD PostgreSQL independiente.
-  - **Servicios independientes:** M1, M3 y M4 tienen motor y caso de uso propios; comparten únicamente el adaptador de persistencia PostgREST.
-  - **Motor numérico (`domain/math/`):** Álgebra lineal (`linear.ts`), raíces (`roots.ts`), integración (`numerical.ts`) e interpolación (`interpolation.ts`) con pruebas.
+- **Estado actual (Integración Front + Back):**
+  - El **cálculo numérico ya no se hace en el navegador**: los 4 módulos se ejecutan en un **backend NestJS + TypeORM + PostgreSQL** y el front (Vue 3 + Vite + TypeScript) solo consume su API REST.
+  - Se **eliminaron** los motores locales, el historial en `localStorage` y la capa PostgREST. La fuente única de verdad es el backend.
+  - Se reemplazaron las 4 pantallas monolíticas por una **arquitectura de pantallas por módulo**: un componente base reutilizable (`ModulePage`) + una configuración declarativa y una vista propia por módulo.
+  - Se conservó el **diseño visual original** (cabecera oscura, pestañas, pastillas de escenario, tarjetas, métricas, tablas, conclusiones) en una hoja de estilos compartida.
+  - Cada módulo tiene **3 escenarios** (`NORMAL`, `ESTRES`, `MAL_CONDICIONADO`), parámetros editables con los mismos límites que valida el backend, indicadores propios, gráficas, tabla de resultados por método, tabla de iteraciones, conclusiones numérica y del problema, y un **historial con Abrir / Relanzar / Eliminar**.
+  - La **prueba de reproducibilidad** (Relanzar) recalcula en el backend la simulación guardada y compara métrica por métrica dentro de una tolerancia.
+  - Manejo de errores unificado: mensajes de validación del backend en banner rojo, aviso claro cuando el backend está apagado e indicador de conexión en la cabecera.
 
 ---
 
-## Arquitectura del Proyecto
+## Qué se hizo en el front (resumen de cambios)
+
+### Creado
+| Archivo | Función |
+|---|---|
+| `src/presentation/modules/module-config.ts` | Tipos `ModuleConfig`, `FieldDef` y `Kpi` que describen cada pantalla de forma declarativa. |
+| `src/presentation/modules/module1.config.ts` … `module4.config.ts` | Título, ecuación del modelo, campos (agrupados, con límites `min`/`max` y `select`), gráficas y reglas de dependencia entre campos. |
+| `src/presentation/composables/useModuleSimulation.ts` | Toda la lógica de conexión con el backend (cargar defaults, ejecutar, guardar, historial, abrir, relanzar, eliminar, errores y estados de carga). Compartida por los 4 módulos. |
+| `src/presentation/components/ModulePage.vue` | Plantilla común de pantalla de módulo (cabecera, pestañas, escenarios, parámetros, resultados, historial). |
+| `src/presentation/components/ParamForm.vue` | Formulario de parámetros dinámico y agrupado a partir de la configuración. |
+| `src/presentation/components/KpiGrid.vue` | Tarjetas de indicadores con tono verde/rojo según el resultado. |
+| `src/presentation/views/modules/Module1View.vue` … `Module4View.vue` | Una pantalla por módulo con sus indicadores propios. |
+| `src/presentation/styles/module-theme.css` | Estilos originales unificados de las pantallas (módulos 1 a 4). |
+| `env.d.ts` | Tipos de Vite (`import.meta.env`). |
+
+### Modificado
+| Archivo | Cambio |
+|---|---|
+| `vite.config.ts` | El proxy `/api` ahora apunta al **backend NestJS** (`http://localhost:3001`) en lugar de PostgREST. |
+| `src/infrastructure/api/http.client.ts` | Cliente HTTP único con mensajes claros ante backend caído, errores de validación (400) y no encontrado (404). |
+| `src/infrastructure/api/simtele.api.adapter.ts` | Adaptador del puerto `SimteleApiPort` usando el cliente HTTP único. |
+| `src/domain/models/api.types.ts` | Contratos del backend (`SimulationResult`, `MethodRun`, `RerunResult`, etc.). |
+| `src/presentation/utils/chart-builders.ts` | Constructores de gráficas por módulo exportados individualmente. |
+| `src/presentation/router/index.ts` | Rutas `/modulo-1` … `/modulo-4` hacia las nuevas vistas. |
+| `tsconfig.app.json` | Alias `@/*` → `./src/*`. |
+
+### Eliminado
+- Vistas monolíticas `module1.vue` … `module4.vue`, `ModuleServerView.vue` y `NumericalChart.vue`.
+- Adaptadores PostgREST (`module-run.postgrest.adapter.ts`, `module2.postgrest.adapter.ts`) y el adaptador mock.
+- Motores locales (`application/services/*`), casos de uso por módulo, puertos por módulo y la carpeta `application/persistence/`.
+- Modelos locales (`four-module-models.ts`, `simulation.models.ts`, `simulation.model.ts`) y el historial en `localStorage`.
+- Duplicado del motor matemático en el front (`domain/math/`): ahora vive únicamente en el backend.
+
+---
+
+## Arquitectura del Proyecto (Front)
 
 ```text
-simtele-risk/
-├── docker-compose.yml               # Orquestación: PostgreSQL + PostgREST + Adminer
-├── vite.config.ts                   # Proxy /api → PostgREST (localhost:3000)
+simtele-risk-front/
+├── vite.config.ts                   # Proxy /api → backend NestJS (localhost:3001)
+├── tsconfig.app.json                # Alias @/* → src/*
+├── env.d.ts
 ├── package.json
 └── src/
-    ├── domain/                          # Modelos puros, entidades y reglas matemáticas
-    │   ├── models/
-    │   │   ├── simulation.models.ts     # Contratos de escenarios y métricas
-    │   │   ├── simulation.model.ts      # Modelo de simulación individual
-    │   │   └── four-module-models.ts    # Modelos de los módulos 1, 3 y 4
-    │   └── math/                        # Motor numérico transversal
-    │       ├── linear.ts                # Jacobi, Gauss-Seidel, LU, gradiente conjugado
-    │       ├── roots.ts                 # Bisección, Newton, secante
-    │       ├── errors.ts                # Funciones de cálculo de error
-    │       ├── numerical.ts             # Trapecio, Simpson, Romberg, RK2 y RK4
-    │       └── interpolation.ts         # Lagrange, Newton-DD y spline cúbico
-    ├── application/                     # Casos de uso y servicios de datos
-    │   ├── use-cases/
-    │   │   ├── module1.use-cases.ts     # Casos de uso independientes del Módulo 1
-    │   │   ├── module2.use-cases.ts     # Casos de uso independientes del Módulo 2
-    │   │   ├── module3.use-cases.ts     # Casos de uso independientes del Módulo 3
-    │   │   ├── module4.use-cases.ts     # Casos de uso independientes del Módulo 4
-    │   │   └── module-run.use-cases.ts  # CRUD compartido de infraestructura
-    │   ├── services/
-    │   │   ├── module1.engine.ts        # Motor independiente del Módulo 1
-    │   │   ├── module2.engine.ts        # Motor independiente del Módulo 2
-    │   │   ├── module3.engine.ts        # Motor independiente del Módulo 3
-    │   │   └── module4.engine.ts        # Motor independiente del Módulo 4
+    ├── domain/
+    │   └── models/
+    │       └── api.types.ts             # Contratos de la API (resultado, método, iteración, rerun)
+    ├── application/
     │   ├── ports/
-    │   │   ├── module1.port.ts          # Parámetros independientes del Módulo 1
-    │   │   ├── module2.port.ts          # Interfaz/contrato del Módulo 2
-    │   │   ├── module3.port.ts          # Parámetros independientes del Módulo 3
-    │   │   ├── module4.port.ts          # Parámetros independientes del Módulo 4
-    │   │   └── module-run.port.ts       # Interfaz de persistencia compartida
-    │   └── persistence/
-    │       ├── module-run.types.ts      # Snapshot y resumen persistible
-    │       └── module-run.use-cases.ts  # Casos de uso de persistencia compartida
-    ├── infrastructure/                  # Adaptadores y base de datos
-    │   ├── database/
-    │   │   ├── postgrest.client.ts      # Cliente HTTP genérico para PostgREST
-    │   │   └── migrations/              # Scripts SQL ejecutados al iniciar el contenedor
-    │   │       ├── 001_initial_schema.sql
-    │   │       ├── 002_seed_catalogs.sql
-    │   │       ├── 003_api_permissions.sql
-    │   │       ├── 004_seed_module2.sql
-    │   │       ├── 005_module2_week2.sql
-    │   │       └── 006_week2_modules_parameters.sql
-    │   ├── module-run.postgrest.adapter.ts # Adaptador CRUD compartido M1/M3/M4
-    │   ├── module2.postgrest.adapter.ts # Adaptador real (PostgreSQL vía PostgREST)
-    │   └── module2.mock.adapter.ts      # Adaptador mock (datos en memoria)
-    ├── presentation/                    # Capa de interfaz gráfica (Vue 3)
-    │   ├── views/
-    │   │   ├── HomeView.vue             # Panel principal con los 4 casos de estudio
-    │   │   ├── module1.vue              # Pantalla independiente del Módulo 1
-    │   │   ├── module2.vue              # Pantalla independiente del Módulo 2
-    │   │   ├── module3.vue              # Pantalla independiente del Módulo 3
-    │   │   └── module4.vue              # Pantalla independiente del Módulo 4
+    │   │   └── simtele-api.port.ts      # Interfaz del backend (listModules, run, history, open, rerun, delete)
+    │   └── use-cases/
+    │       └── simulation.use-cases.ts  # Casos de uso sobre el puerto
+    ├── infrastructure/
+    │   └── api/
+    │       ├── http.client.ts           # fetch con manejo de errores
+    │       └── simtele.api.adapter.ts   # Implementación del puerto contra /api
+    ├── presentation/
+    │   ├── router/index.ts              # Rutas SPA
+    │   ├── composables/
+    │   │   └── useModuleSimulation.ts   # Lógica de conexión compartida
+    │   ├── modules/
+    │   │   ├── module-config.ts         # Tipos de configuración de pantalla
+    │   │   └── module1.config.ts … module4.config.ts
     │   ├── components/
-    │   │   ├── LineChart.vue            # Componente de gráficos interactivos
-    │   │   └── chart.types.ts           # Tipos para gráficos
-    │   └── utils/
-    │       └── format.ts                # Utilidades de formato
-    ├── router/
-    │   └── index.ts                     # Configuración de rutas SPA
+    │   │   ├── ModulePage.vue           # Plantilla común de módulo
+    │   │   ├── ParamForm.vue            # Formulario dinámico agrupado
+    │   │   ├── KpiGrid.vue              # Indicadores
+    │   │   ├── LineChart.vue            # Gráficos interactivos
+    │   │   └── chart.types.ts
+    │   ├── styles/
+    │   │   └── module-theme.css         # Estilos de las pantallas de módulo
+    │   ├── utils/
+    │   │   ├── chart-builders.ts        # Series de gráficas por módulo
+    │   │   └── format.ts                # Formato científico/porcentual
+    │   └── views/
+    │       ├── homeview.vue             # Panel principal con los 4 casos de estudio
+    │       └── modules/
+    │           └── Module1View.vue … Module4View.vue
     ├── App.vue
     └── main.ts
 ```
+
+### Flujo de una pantalla de módulo
+
+```text
+ModuleNView ──► ModulePage ──► useModuleSimulation ──► SimulationUseCases ──► SimteleApiPort
+ (KPIs propios)  (UI común)      (estado + acciones)                             │
+                                                                        simtele.api.adapter
+                                                                                 │  fetch /api/...
+                                                                      Vite proxy ─► Backend NestJS :3001
+```
+
+Para agregar un parámetro o una gráfica a un módulo basta editar su `moduleN.config.ts`; no se toca la plantilla.
+
+---
+
+## Módulos de simulación
+
+| Módulo | Ruta | Métodos |
+|---|---|---|
+| **1 · Detención de Emergencia** | `/modulo-1` | EDO: RK2 y RK4. Integración: Trapecio, Simpson 1/3 y Romberg. Raíces: Bisección, Newton-Raphson y Secante. Perfil de desaceleración constante o cúbico (raíz triple). |
+| **2 · Deterioro Mecánico y Mantenimiento** | `/modulo-2` | Raíces de D(t) = umbral (Bisección, Newton, Secante) y sistemas lineales SPD (Jacobi, Gauss-Seidel, LU con pivoteo, Gradiente Conjugado). Número de condición κ(A) y sensibilidad de t*. |
+| **3 · Oscilaciones por Ráfagas de Viento** | `/modulo-3` | Oscilador 1-GDL con RK2 y RK4, integral ∫x² (Trapecio, Simpson, Romberg) y sensibilidad respecto al amortiguamiento. |
+| **4 · Reconstrucción de Telemetría y Sensores** | `/modulo-4` | Interpolación de Lagrange, Newton por diferencias divididas y spline cúbico natural; constante de Lebesgue y amplificación de perturbaciones. |
+
+Escenarios por módulo: `NORMAL`, `ESTRES` y `MAL_CONDICIONADO`. Los valores por defecto los entrega el backend (`GET /api/modules`).
+
+---
+
+## Contrato con el Backend
+
+El front consume estos endpoints (prefijo `/api`, redirigido por el proxy de Vite):
+
+| Acción en pantalla | Petición | Respuesta |
+|---|---|---|
+| Abrir un módulo | `GET /api/modules` | 200 |
+| Cargar historial | `GET /api/simulations?moduleId=N&q=texto` | 200 |
+| Ejecutar y Guardar | `POST /api/modules/:id/run` (`guardar: true`) | 201, con `id` |
+| Calcular sin Guardar | `POST /api/modules/:id/run` (`guardar: false`) | 201, `id: null` |
+| Abrir simulación | `GET /api/simulations/:id` | 200 |
+| Relanzar | `POST /api/simulations/:id/rerun` | 201, `coincide: true/false` |
+| Eliminar | `DELETE /api/simulations/:id` | 204 |
+
+Cuerpo de `run`: `{ "scenario": "NORMAL", "params": { ... }, "equipo": "Grupo 1", "guardar": true }`.  
+Errores: `400` (validación de DTO o de dominio) y `404` (módulo o simulación inexistente), siempre con `message`, que el front muestra en un banner.
 
 ---
 
 ## Prerequisitos
 
 - **Node.js** `24.22.2`
-- **Docker** y **Docker Compose** (para la base de datos y API)
+- **Backend SIMTELE-RISK** (NestJS) corriendo en `http://localhost:3001`
+- **PostgreSQL** con una base llamada `simtele` (puede levantarse con Docker)
 
 ---
 
@@ -118,37 +172,48 @@ cd simtele-risk
 git checkout develop
 ```
 
-### 2. Levantar la infraestructura (PostgreSQL + PostgREST + Adminer)
+### 2. Levantar PostgreSQL
+
+Con Docker (solo se necesita el servicio de base de datos):
 
 ```sh
 docker compose up -d
 ```
 
-Esto levanta tres servicios:
+> **Credenciales por defecto:** usuario `postgres`, contraseña `postgres`, base de datos `simtele`, puerto `5432`.  
+> PostgREST ya **no se usa**: el backend accede directamente a PostgreSQL. Las tablas se crean automáticamente con TypeORM (`DB_SYNC=true` por defecto en desarrollo), por lo que los scripts SQL de `migrations/` ya no son necesarios. Adminer (`http://localhost:8080`) sigue sirviendo para inspeccionar la base.
 
-| Servicio | Puerto | Descripción |
-|----------|--------|-------------|
-| **PostgreSQL 17** | `5432` | Base de datos relacional. Las migraciones en `src/infrastructure/database/migrations/` se ejecutan automáticamente al primer inicio. |
-| **PostgREST** | `3000` | API REST auto-generada a partir del esquema de PostgreSQL. |
-| **Adminer** | `8080` | Panel web para administrar la base de datos. Acceder en [http://localhost:8080](http://localhost:8080) con `postgres` / `postgres`. |
+### 3. Levantar el backend
 
-> **Credenciales por defecto:** usuario `postgres`, contraseña `postgres`, base de datos `simtele`.
+```sh
+cd backend
+npm install
+npm run start:dev
+```
 
-### 3. Instalar dependencias de Node
+Variables opcionales (archivo `.env` del backend): `PORT`, `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASS`, `DB_NAME`, `DB_SYNC`.
+
+| URL | Descripción |
+|---|---|
+| `http://localhost:3001/docs` | Swagger UI para probar la API |
+| `http://localhost:3001/docs/openapi.json` | Contrato OpenAPI descargable |
+| `http://localhost:3001/docs/openapi.yaml` | Contrato OpenAPI en YAML |
+
+### 4. Instalar dependencias del front
 
 ```sh
 npm install
 ```
 
-### 4. Iniciar el servidor de desarrollo
+### 5. Iniciar el servidor de desarrollo
 
 ```sh
 npm run dev
 ```
 
-Vite levanta en `http://localhost:5173` con proxy automático: todas las peticiones a `/api/*` se redirigen a PostgREST en `localhost:3000`.
+Vite levanta en `http://localhost:5173` con proxy automático: todas las peticiones a `/api/*` se redirigen al backend en `localhost:3001`.
 
-### 5. Subir nuevos avances a la rama `develop`
+### 6. Subir nuevos avances a la rama `develop`
 
 ```sh
 git add .
@@ -168,6 +233,29 @@ docker compose down
 # Detener y borrar los datos de la BD (reset completo)
 docker compose down -v
 ```
+
+---
+
+## Cómo verificar que el front y el back se comunican bien
+
+1. **Indicador de conexión:** en la cabecera de cada módulo debe decir *Backend conectado*. Si dice *Sin conexión*, el backend está apagado o el proxy no apunta al puerto 3001.
+2. **DevTools del navegador** (F12 → Network → Fetch/XHR): las URL deben ser `/api/...`, el `POST /api/modules/:id/run` debe responder `201` y el `DELETE` `204`. Cualquier llamada a `/runs` indica código antiguo.
+3. **Swagger** (`/docs`): probar los mismos endpoints sin el front y comparar resultados.
+4. **Logs del backend:** con el interceptor HTTP activo se imprime cada petición (`POST /api/modules/1/run → 201 (48 ms)`). Si una acción del front no genera línea, la petición no llegó.
+5. **Base de datos:** revisar en Adminer o `psql` las tablas `simulacion`, `escenario`, `ejecucion_metodo`, `iteracion_resultado` y `resultado_resumen`. Al eliminar una simulación, las filas hijas desaparecen por cascada.
+6. **Reproducibilidad:** en el historial, *Relanzar* debe mostrar el banner verde "Lo recalculado coincide con lo guardado".
+
+Cantidad de métodos que debe guardar cada módulo: **M1 = 8**, **M2 = 7**, **M3 = 5**, **M4 = 3**.
+
+### Problemas frecuentes
+
+| Síntoma | Causa probable |
+|---|---|
+| "No se pudo conectar con el backend" | Backend apagado o puerto distinto de 3001. |
+| 404 en `/api/...` desde el front | El proxy de `vite.config.ts` no está configurado o no se reinició Vite. |
+| 400 al ejecutar | Parámetro fuera de rango; el mensaje del backend indica cuál. |
+| Error 500 en el módulo 3 con `pot = 12` | Límite de argumentos en `Math.max(...)` en el backend (corregir con `reduce`). |
+| El editor marca error en `@/...` | Falta el alias en `tsconfig.app.json`; reiniciar el servidor de TypeScript. |
 
 ---
 
@@ -223,7 +311,8 @@ npm test
 | Capa | Tecnología |
 |------|------------|
 | Frontend | Vue 3 + TypeScript + Vite |
-| API REST | PostgREST (auto-generada desde PostgreSQL) |
+| Backend | NestJS + TypeORM (arquitectura limpia por capas) |
+| API | REST + OpenAPI/Swagger |
 | Base de datos | PostgreSQL 17 |
 | Admin BD | Adminer |
 | Contenedores | Docker Compose |

@@ -22,7 +22,7 @@ function thin<T>(a: T[], max = 400): T[] {
 
 const num = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v)
 
-function module1(r: SimulationResult): ChartSpec[] {
+export function module1(r: SimulationResult): ChartSpec[] {
     const rk4 = find(r, 'RK4')
     const out: ChartSpec[] = []
     if (rk4) {
@@ -51,7 +51,7 @@ function module1(r: SimulationResult): ChartSpec[] {
     return out
 }
 
-function module2(r: SimulationResult): ChartSpec[] {
+export function module2(r: SimulationResult): ChartSpec[] {
     const p = r.params
     const raiz = find(r, 'Newton')?.resumen.valor?.raiz
     const tmax = Math.max((num(raiz) ? raiz : 0) * 1.3, 10)
@@ -81,7 +81,7 @@ function module2(r: SimulationResult): ChartSpec[] {
     ]
 }
 
-function module3(r: SimulationResult): ChartSpec[] {
+export function module3(r: SimulationResult): ChartSpec[] {
     const edo = r.methods.filter((m) => m.familia === 'EDO')
     return [
         {
@@ -101,7 +101,7 @@ function module3(r: SimulationResult): ChartSpec[] {
     ]
 }
 
-function module4(r: SimulationResult): ChartSpec[] {
+export function module4(r: SimulationResult): ChartSpec[] {
     const interp = r.methods.filter((m) => m.familia === 'INTERPOLACION')
     const base = interp[0]?.resumen.valor
     const solution: ChartSeries[] = []

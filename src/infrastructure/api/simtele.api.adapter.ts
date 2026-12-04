@@ -1,13 +1,5 @@
 import type { SimteleApiPort } from '@/application/ports/simtele-api.port'
-
-async function http<T>(path: string, init?: RequestInit): Promise<T> {
-    const res = await fetch(`/api${path}`, { headers: { 'Content-Type': 'application/json' }, ...init })
-    if (!res.ok) {
-        const err = await res.json().catch(() => ({}))
-        throw new Error(Array.isArray(err.message) ? err.message.join(' · ') : (err.message ?? `Error HTTP ${res.status}`))
-    }
-    return res.status === 204 ? (undefined as T) : res.json()
-}
+import { http } from '@/infrastructure/api/http.client'
 
 export const simteleApi: SimteleApiPort = {
     listModules: () => http('/modules'),
