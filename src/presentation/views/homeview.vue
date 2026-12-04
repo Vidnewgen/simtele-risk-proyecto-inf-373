@@ -58,7 +58,8 @@ const modules = [
       <div class="nav-container">
         <div class="brand-group">
           <div class="brand-mark">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="brand-svg" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="brand-svg"
+              aria-hidden="true">
               <path d="M4 18h16M4 6h16M9 6v12M15 6v12M3 10l9-4 9 4M7 21h10" />
             </svg>
           </div>
@@ -110,17 +111,14 @@ const modules = [
       <div class="section-header">
         <div>
           <h2 class="section-title">Módulos de Análisis Numérico</h2>
-          <p class="section-desc">Seleccione una unidad temática para ejecutar simulaciones, calibrar parámetros y consultar el historial de resultados.</p>
+          <p class="section-desc">Seleccione una unidad temática para ejecutar simulaciones, calibrar parámetros y
+            consultar el historial de resultados.</p>
         </div>
       </div>
 
       <div class="modules-grid">
-        <article
-          v-for="mod in modules"
-          :key="mod.id"
-          class="module-card"
-          :class="{ 'is-active': mod.active, 'is-inactive': !mod.active }"
-        >
+        <article v-for="mod in modules" :key="mod.id" class="module-card"
+          :class="{ 'is-active': mod.active, 'is-inactive': !mod.active }">
           <div class="card-top">
             <span class="module-code">{{ mod.code }}</span>
             <span class="status-pill" :class="mod.active ? 'status-pill--active' : 'status-pill--pending'">
@@ -141,15 +139,13 @@ const modules = [
           </div>
 
           <div class="card-action">
-            <button
-              class="launch-btn"
-              :disabled="!mod.active"
-              @click="router.push(mod.route)"
-              :aria-label="`Abrir simulador para ${mod.title}`"
-            >
+            <button class="launch-btn" :disabled="!mod.active" @click="router.push(mod.route)"
+              :aria-label="`Abrir simulador para ${mod.title}`">
               <span>{{ mod.active ? 'Abrir Simulador' : 'Próximamente' }}</span>
               <svg viewBox="0 0 20 20" fill="currentColor" class="btn-icon" aria-hidden="true">
-                <path fill-rule="evenodd" d="M10.293 3.293a1 1 0 011.414 0l6 6a1 1 0 010 1.414l-6 6a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-4.293-4.293a1 1 0 010-1.414z" clip-rule="evenodd" />
+                <path fill-rule="evenodd"
+                  d="M10.293 3.293a1 1 0 011.414 0l6 6a1 1 0 010 1.414l-6 6a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-4.293-4.293a1 1 0 010-1.414z"
+                  clip-rule="evenodd" />
               </svg>
             </button>
           </div>
@@ -164,7 +160,8 @@ const modules = [
           Universidad Mayor de San Andrés · Facultad de Ciencias Puras y Naturales · Carrera de Informática
         </p>
         <p class="footer-meta">
-          INF-373 Métodos Numéricos · Docente: Lic. Brígida Alexandra Carvajal Blanco · Parámetros educativos reproducibles
+          INF-373 Métodos Numéricos · Docente: Lic. Brígida Alexandra Carvajal Blanco · Parámetros educativos
+          reproducibles
         </p>
       </div>
     </footer>
@@ -185,6 +182,7 @@ const modules = [
   background-color: #0b1120;
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
 }
+
 .nav-container {
   max-width: 1240px;
   margin: 0 auto;
@@ -194,11 +192,13 @@ const modules = [
   align-items: center;
   justify-content: space-between;
 }
+
 .brand-group {
   display: flex;
   align-items: center;
   gap: 0.85rem;
 }
+
 .brand-mark {
   width: 34px;
   height: 34px;
@@ -209,10 +209,12 @@ const modules = [
   justify-content: center;
   color: #ffffff;
 }
+
 .brand-svg {
   width: 20px;
   height: 20px;
 }
+
 .brand-title {
   display: block;
   font-size: 0.95rem;
@@ -220,12 +222,14 @@ const modules = [
   letter-spacing: 0.06em;
   color: #ffffff;
 }
+
 .brand-subtitle {
   display: block;
   font-size: 0.72rem;
   color: #94a3b8;
   font-weight: 500;
 }
+
 .nav-meta {
   display: flex;
   align-items: center;
@@ -233,10 +237,12 @@ const modules = [
   font-size: 0.75rem;
   color: #94a3b8;
 }
+
 .meta-tag {
   font-weight: 600;
   letter-spacing: 0.03em;
 }
+
 .meta-separator {
   color: #475569;
 }
@@ -248,6 +254,7 @@ const modules = [
   padding: 3.5rem 1.5rem 3rem;
   color: #ffffff;
 }
+
 .hero-container {
   max-width: 1240px;
   margin: 0 auto;
@@ -256,6 +263,7 @@ const modules = [
   gap: 3rem;
   align-items: flex-end;
 }
+
 .badge-academic {
   display: inline-block;
   padding: 0.25rem 0.75rem;
@@ -269,6 +277,7 @@ const modules = [
   text-transform: uppercase;
   margin-bottom: 1rem;
 }
+
 .hero-heading {
   font-size: clamp(1.75rem, 3.5vw, 2.35rem);
   font-weight: 800;
@@ -277,6 +286,7 @@ const modules = [
   color: #f8fafc;
   letter-spacing: -0.02em;
 }
+
 .hero-lead {
   font-size: 0.95rem;
   line-height: 1.6;
@@ -284,10 +294,12 @@ const modules = [
   max-width: 660px;
   margin: 0;
 }
+
 .hero-kpis {
   display: flex;
   gap: 1rem;
 }
+
 .kpi-card {
   background: rgba(255, 255, 255, 0.03);
   border: 1px solid rgba(255, 255, 255, 0.08);
@@ -296,6 +308,7 @@ const modules = [
   min-width: 110px;
   text-align: center;
 }
+
 .kpi-num {
   display: block;
   font-size: 1.75rem;
@@ -303,6 +316,7 @@ const modules = [
   color: #60a5fa;
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
+
 .kpi-label {
   display: block;
   font-size: 0.72rem;
@@ -319,9 +333,11 @@ const modules = [
   flex: 1;
   width: 100%;
 }
+
 .section-header {
   margin-bottom: 1.75rem;
 }
+
 .section-title {
   font-size: 1.25rem;
   font-weight: 800;
@@ -329,6 +345,7 @@ const modules = [
   margin: 0 0 0.35rem;
   letter-spacing: -0.01em;
 }
+
 .section-desc {
   font-size: 0.875rem;
   color: #64748b;
@@ -341,6 +358,7 @@ const modules = [
   grid-template-columns: repeat(2, 1fr);
   gap: 1.5rem;
 }
+
 .module-card {
   background: #ffffff;
   border: 1px solid #e2e8f0;
@@ -352,17 +370,20 @@ const modules = [
   transition: all 0.2s ease;
   box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
 }
+
 .module-card.is-active:hover {
   border-color: #93c5fd;
   box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
   transform: translateY(-2px);
 }
+
 .card-top {
   display: flex;
   align-items: center;
   justify-content: space-between;
   margin-bottom: 1rem;
 }
+
 .module-code {
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   font-size: 0.8rem;
@@ -374,25 +395,30 @@ const modules = [
   border-radius: 4px;
   letter-spacing: 0.05em;
 }
+
 .status-pill {
   font-size: 0.72rem;
   font-weight: 600;
   padding: 0.2rem 0.6rem;
   border-radius: 9999px;
 }
+
 .status-pill--active {
   background-color: #f0fdf4;
   color: #15803d;
   border: 1px solid #bbf7d0;
 }
+
 .status-pill--pending {
   background-color: #f8fafc;
   color: #64748b;
   border: 1px solid #e2e8f0;
 }
+
 .card-content {
   flex: 1;
 }
+
 .module-title {
   font-size: 1.05rem;
   font-weight: 700;
@@ -400,24 +426,28 @@ const modules = [
   margin: 0 0 0.25rem;
   line-height: 1.35;
 }
+
 .module-subtitle {
   font-size: 0.8rem;
   font-weight: 600;
   color: #2563eb;
   margin: 0 0 0.75rem;
 }
+
 .module-desc {
   font-size: 0.85rem;
   line-height: 1.55;
   color: #475569;
   margin: 0 0 1.25rem;
 }
+
 .methods-list {
   display: flex;
   flex-wrap: wrap;
   gap: 0.4rem;
   margin-bottom: 1.5rem;
 }
+
 .method-tag {
   font-size: 0.72rem;
   background-color: #f1f5f9;
@@ -427,11 +457,13 @@ const modules = [
   border: 1px solid #e2e8f0;
   font-weight: 500;
 }
+
 .card-action {
   margin-top: auto;
   border-top: 1px solid #f1f5f9;
   padding-top: 1.2rem;
 }
+
 .launch-btn {
   width: 100%;
   display: inline-flex;
@@ -448,21 +480,25 @@ const modules = [
   border: 1px solid #0f172a;
   transition: all 0.15s ease;
 }
+
 .launch-btn:hover:not(:disabled) {
   background-color: #1e293b;
   border-color: #1e293b;
 }
+
 .launch-btn:disabled {
   background-color: #f1f5f9;
   color: #94a3b8;
   border-color: #e2e8f0;
   cursor: not-allowed;
 }
+
 .btn-icon {
   width: 16px;
   height: 16px;
   transition: transform 0.15s ease;
 }
+
 .launch-btn:hover:not(:disabled) .btn-icon {
   transform: translateX(3px);
 }
@@ -476,15 +512,18 @@ const modules = [
   font-size: 0.78rem;
   text-align: center;
 }
+
 .footer-container {
   max-width: 1240px;
   margin: 0 auto;
 }
+
 .footer-text {
   margin: 0 0 0.35rem;
   font-weight: 600;
   color: #334155;
 }
+
 .footer-meta {
   margin: 0;
   color: #94a3b8;
@@ -496,26 +535,32 @@ const modules = [
     grid-template-columns: 1fr;
     gap: 2rem;
   }
+
   .modules-grid {
     grid-template-columns: 1fr;
   }
 }
+
 @media (max-width: 640px) {
   .nav-meta {
     display: none;
   }
+
   .hero-kpis {
     width: 100%;
     justify-content: flex-start;
   }
+
   .kpi-card {
     flex: 1;
     min-width: 0;
     padding: 0.75rem 0.5rem;
   }
+
   .hero-section {
     padding: 2.25rem 1rem 2rem;
   }
+
   .main-body {
     padding: 1.75rem 1rem 2.5rem;
   }
